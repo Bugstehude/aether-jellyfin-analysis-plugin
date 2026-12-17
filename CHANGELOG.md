@@ -10,7 +10,10 @@ All notable changes to implementation and canonical contracts are recorded here.
   container teardown) now fails the frame extraction instead of being treated as exit code 0,
   so a truncated frame stream can no longer produce a shortened stored analysis.
 - Worker bundle `aether-analysis-worker.cjs` rebuilt from AETHER `7ee365e` (fix `81419f9`).
-  The 1.2 worker bundle and its manifest are unchanged.
+  The 1.2 worker bundle and its manifest are unchanged and intentionally not rebuilt. The source
+  hashes pinned in `analysis-1.2-worker-manifest.json` for `worker-protocol.ts` and
+  `director-cue.ts` deviate from the current AETHER sources because of AETHER PR #46; the bundle
+  itself is byte-identical. A rebuild is deferred to a separate release.
 - No API, schema, permission or dependency changes.
 
 ## [0.4.4.0] (2026-10-26)
