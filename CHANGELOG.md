@@ -4,6 +4,21 @@ All notable changes to implementation and canonical contracts are recorded here.
 
 ## Unreleased
 
+## [0.4.4.1] (2026-12-17)
+
+- Server analysis worker: an ffmpeg process terminated by a signal (OOM killer, decoder crash,
+  container teardown) now fails the frame extraction instead of being treated as exit code 0,
+  so a truncated frame stream can no longer produce a shortened stored analysis.
+- Worker bundle `aether-analysis-worker.cjs` rebuilt from AETHER `7ee365e` (fix `81419f9`).
+  The 1.2 worker bundle and its manifest are unchanged and intentionally not rebuilt. The source
+  hashes pinned in `analysis-1.2-worker-manifest.json` for `worker-protocol.ts` and
+  `director-cue.ts` deviate from the current AETHER sources because of AETHER PR #46; the bundle
+  itself is byte-identical to 0.4.4.0 and must stay so: against AETHER `27404e7` the manifest also
+  differs in `draft-audio.ts` and `draft-storage-job.ts` (the audio qualification from `5067944` is
+  missing there), and a 1.2 bundle rebuilt from `27404e7` would have SHA `2bf65464` instead of
+  `a7336896`. A rebuild is deferred to a separate release.
+- No API, schema, permission or dependency changes.
+
 ## [0.4.4.0] (2026-10-26)
 
 - Concurrent preset and device-profile writes are serialized; the preset quota and the
