@@ -13,7 +13,10 @@ All notable changes to implementation and canonical contracts are recorded here.
   The 1.2 worker bundle and its manifest are unchanged and intentionally not rebuilt. The source
   hashes pinned in `analysis-1.2-worker-manifest.json` for `worker-protocol.ts` and
   `director-cue.ts` deviate from the current AETHER sources because of AETHER PR #46; the bundle
-  itself is byte-identical. A rebuild is deferred to a separate release.
+  itself is byte-identical to 0.4.4.0 and must stay so: against AETHER `27404e7` the manifest also
+  differs in `draft-audio.ts` and `draft-storage-job.ts` (the audio qualification from `5067944` is
+  missing there), and a 1.2 bundle rebuilt from `27404e7` would have SHA `2bf65464` instead of
+  `a7336896`. A rebuild is deferred to a separate release.
 - No API, schema, permission or dependency changes.
 
 ## [0.4.4.0] (2026-10-26)
