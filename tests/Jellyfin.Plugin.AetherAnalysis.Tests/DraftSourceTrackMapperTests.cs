@@ -7,6 +7,15 @@ namespace Jellyfin.Plugin.AetherAnalysis.Tests;
 public sealed class DraftSourceTrackMapperTests
 {
     [Fact]
+    public void UsesFirstVideoDimensionsForWorkerProfile()
+    {
+        var host = Host(Stream(0, "Video", null, null, null));
+        var probe = """{"streams":[{"index":0,"codec_type":"video","width":320,"height":180},{"index":1,"codec_type":"video","width":0,"height":0}]}"""u8.ToArray();
+        var result = DraftSourceTrackMapper.Select(host, probe);
+        Assert.Equal((320, 180), result.VideoSize);
+    }
+
+    [Fact]
     public void MapsExactSparseGlobalIndexesDespiteDifferentStreamOrder()
     {
         var host = Host(

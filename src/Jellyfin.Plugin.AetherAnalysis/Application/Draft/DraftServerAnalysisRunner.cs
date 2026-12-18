@@ -134,7 +134,7 @@ public sealed class DraftServerAnalysisRunner(
                     return DraftCompositionResult.AnalysisChanged;
                 }
 
-                var plan = DraftAnalysisMigrationPlanner.Evaluate(target, session.Context, settings.Fps, settings.Width);
+                var plan = DraftAnalysisMigrationPlanner.Evaluate(target, session.Context, settings.Fps, settings.Width, tracks.VideoSize);
                 if (plan.Action == DraftMigrationAction.KeepCurrent)
                 {
                     operationToken.ThrowIfCancellationRequested();

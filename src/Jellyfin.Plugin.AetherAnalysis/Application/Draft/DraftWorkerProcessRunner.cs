@@ -107,7 +107,7 @@ public sealed class DraftWorkerProcessRunner : IDraftWorkerProcessRunner
     {
         ValidateSettings(settings);
         var result = await DraftBoundedProcess.RunAsync(new DraftProcessRequest(settings.FfprobePath,
-            ["-v", "error", "-show_entries", "stream=index,codec_type,codec_name,channels,sample_rate", "-of", "json", source.InputPath],
+            ["-v", "error", "-show_entries", "stream=index,codec_type,codec_name,channels,sample_rate,width,height", "-of", "json", source.InputPath],
             new Dictionary<string, string>(), TimeSpan.FromSeconds(30), DraftSourceTrackMapper.MaxProbeBytes, 64 * 1024,
             settings.MaximumWorkerRssBytes), cancellationToken).ConfigureAwait(false);
         return result.StandardOutput;

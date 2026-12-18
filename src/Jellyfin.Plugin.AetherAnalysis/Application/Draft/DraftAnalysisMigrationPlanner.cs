@@ -26,7 +26,7 @@ public static class DraftAnalysisMigrationPlanner
     /// Validates bounded stored bytes, metadata and current profile. Unknown or damaged targets
     /// require fresh components. A completed EOF-pending cut profile is retained without retry.
     /// </summary>
-    public static DraftMigrationDecision Evaluate(AnalysisRecord? target, DraftArtifactContext context, int fps, int width)
+    public static DraftMigrationDecision Evaluate(AnalysisRecord? target, DraftArtifactContext context, int fps, int width, (int Width, int Height)? videoSize = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentOutOfRangeException.ThrowIfLessThan(fps, 1);
@@ -52,7 +52,16 @@ public static class DraftAnalysisMigrationPlanner
             var root = DraftAnalysisArtifactValidator.ValidateStoredMaster(bytes, context);
             var sampling = root.GetProperty("sampling");
             var rate = root.GetProperty("timebase").GetProperty("video").GetProperty("requestedRate");
-            if (sampling.GetProperty("frameWidth").GetInt32() != width
+            // Match draftOutputSize in the worker. Never upscale, cap height at
+            // 1080 and round down to even pixels. An unknown source stays strict.
+            var expectedWidth = width;
+            if (videoSize is { Width: > 0, Height: > 0 } source)
+            {
+                var bounded = Math.Min(Math.Min(width, source.Width), 1080L * source.Width / source.Height);
+                expectedWidth = (int)(bounded / 2 * 2);
+            }
+
+            if (sampling.GetProperty("frameWidth").GetInt32() != expectedWidth
                 || rate.GetProperty("num").GetInt64() != checked(fps * rate.GetProperty("den").GetInt64()))
                 return Fresh("target-sampling-profile");
             if (target.FrameCount != root.GetProperty("frames").GetArrayLength()

@@ -4,6 +4,12 @@ All notable changes to implementation and canonical contracts are recorded here.
 
 ## Unreleased
 
+## [0.4.4.2] (2026-12-18)
+
+- Scheduled 1.2 analysis now compares the stored frame width with the worker's
+  effective output width. Small videos and height-limited videos can reuse their
+  current analysis. Existing documents need no conversion or deletion.
+
 ## [0.4.4.1] (2026-12-17)
 
 - Server analysis worker: an ffmpeg process terminated by a signal (OOM killer, decoder crash,
