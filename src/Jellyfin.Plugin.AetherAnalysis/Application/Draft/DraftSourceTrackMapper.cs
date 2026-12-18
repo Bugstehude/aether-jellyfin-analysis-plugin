@@ -22,7 +22,7 @@ public sealed record DraftHostSource(
     int? DefaultAudioStreamIndex);
 
 /// <summary>A stream selection proven by matching host and ffprobe global indices and metadata.</summary>
-public sealed record DraftTrackSelection(int? FfmpegStreamIndex, int? JellyfinStreamIndex);
+public sealed record DraftTrackSelection(int? FfmpegStreamIndex, int? JellyfinStreamIndex, (int Width, int Height)? VideoSize = null);
 
 /// <summary>Conservatively maps Jellyfin stream declarations to a complete ffprobe listing.</summary>
 public static class DraftSourceTrackMapper
@@ -86,6 +86,7 @@ public static class DraftSourceTrackMapper
             throw Invalid("video-required");
         }
 
+        var videoSize = probeStreams.First(stream => IsVideo(stream.Type)).VideoSize;
         var hostAudio = hostStreams.Where(stream => IsAudio(stream.Type)).ToDictionary(stream => stream.Index);
         var probeAudio = probeStreams.Where(stream => IsAudio(stream.Type)).ToDictionary(stream => stream.Index);
 
@@ -97,7 +98,7 @@ public static class DraftSourceTrackMapper
                 throw Invalid("audio-list-mismatch");
             }
 
-            return new DraftTrackSelection(null, null);
+            return new DraftTrackSelection(null, null, videoSize);
         }
 
         if (!hostAudio.Keys.ToHashSet().SetEquals(probeAudio.Keys))
@@ -140,7 +141,7 @@ public static class DraftSourceTrackMapper
             throw Invalid("audio-selection-ambiguous");
         }
 
-        return new DraftTrackSelection(selectedIndex, selectedIndex);
+        return new DraftTrackSelection(selectedIndex, selectedIndex, videoSize);
     }
 
     private static List<DraftHostStreamDescriptor> ValidateHost(DraftHostSource host)
@@ -222,7 +223,16 @@ public static class DraftSourceTrackMapper
             }
             else
             {
-                result.Add(new ProbeStream(index, type, null, null, null));
+                (int Width, int Height)? size = null;
+                if (IsVideo(type)
+                    && stream.TryGetProperty("width", out var w) && w.ValueKind == JsonValueKind.Number
+                    && stream.TryGetProperty("height", out var h) && h.ValueKind == JsonValueKind.Number
+                    && w.TryGetInt32(out var width) && width > 0 && h.TryGetInt32(out var height) && height > 0)
+                {
+                    size = (width, height);
+                }
+
+                result.Add(new ProbeStream(index, type, null, null, null, size));
             }
         }
 
@@ -334,5 +344,5 @@ public static class DraftSourceTrackMapper
 
     private static InvalidDataException Invalid(string code) => new($"source-track-{code}");
 
-    private sealed record ProbeStream(int Index, string Type, string? Codec, int? Channels, int? SampleRate);
+    private sealed record ProbeStream(int Index, string Type, string? Codec, int? Channels, int? SampleRate, (int Width, int Height)? VideoSize = null);
 }

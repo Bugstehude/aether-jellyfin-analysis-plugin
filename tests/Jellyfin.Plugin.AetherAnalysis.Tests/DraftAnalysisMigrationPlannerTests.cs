@@ -10,6 +10,19 @@ namespace Jellyfin.Plugin.AetherAnalysis.Tests;
 public sealed class DraftAnalysisMigrationPlannerTests
 {
     [Theory]
+    [InlineData(480, 270, 960, true)]
+    [InlineData(720, 1620, 960, true)]
+    [InlineData(854, 480, 481, true)]
+    [InlineData(854, 480, 640, false)]
+    [InlineData(320, 180, 480, false)]
+    public void ComparesEffectiveWorkerWidth(int width, int height, int cap, bool keep)
+    {
+        var (record, context) = Host("available", 1);
+        var decision = DraftAnalysisMigrationPlanner.Evaluate(record, context, 2, cap, (width, height));
+        Assert.Equal(keep ? DraftMigrationAction.KeepCurrent : DraftMigrationAction.AnalyzeFull, decision.Action);
+    }
+
+    [Theory]
     [InlineData("available", 1)]
     [InlineData("no-track", null)]
     [InlineData("second-default", 2)]

@@ -3,12 +3,14 @@
 This document distinguishes committed behavior from accepted design. It is updated with every
 implementation milestone so consumers never infer features from the architecture document alone.
 
-## Current source baseline: 0.4.4.1
+## Current source baseline: 0.4.4.2
 
 The current implementation produces host-verified `aether-visual/1.2.0` server
 analyses and negotiates compatible reads of existing 1.0/1.1 records. Ordinary
 source-scoped jobs may keep a valid compatible result; `recalculate=true` forces
 replacement. See [analysis-version-contract.md](analysis-version-contract.md).
+Scheduled analysis checks the effective frame width after worker scaling and even-pixel rounding.
+Existing analyses require no migration.
 Cleanup now removes records whose Jellyfin item no longer exists. A removed
 media source on an otherwise surviving item is a separate remaining cleanup case.
 The release-readiness and target-system acceptance gates remain unchanged.
